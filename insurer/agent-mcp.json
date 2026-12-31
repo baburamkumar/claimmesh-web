@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "claimmesh_insurer",
+  "front_man": "insurer_claims_agent",
+  "available": false,
+  "reason": "Static prototype bundle."
+}

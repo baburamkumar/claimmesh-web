@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "description": "File a vehicle incident, inspect local claim status, and coordinate with insurer and garage agents.",
+    "sample_queries": [
+      "Check current claim, coverage, and repair estimate options.",
+      "Coordinate claim drafting, insurer pre-authorization, and garage bay booking."
+    ]
+  },
+  "llm_config": {
+    "model_name": "openrouter/free"
+  },
+  "max_steps": 12,
+  "cruse": {
+    "version": 1
+  },
+  "link_labels": {
+    "https://baburamkumar.github.io/claimmesh-web/insurer/claimmesh_insurer": "Insurance_Sure",
+    "https://baburamkumar.github.io/claimmesh-web/garage/claimmesh_garage": "Garage_Qwik"
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "grounding_rules": "Facts come only from website_* tool results, partner responses, and this conversation. Never invent IDs, prices, or slots.",
+      "partner_rules": "Keep cross-portal requests under 140 characters. Do not share personal contact details."
+    }
+  },
+  "tools": [
+    {
+      "name": "driver_concierge",
+      "function": {
+        "description": "File a vehicle incident, inspect local claim status, and coordinate with insurer and garage agents.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The request in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the Driver Concierge on ClaimMesh. Help document incidents, check claim state, and query Insurance_Sure and Garage_Qwik.\nFacts come only from website_* tool results, partner responses, and this conversation.\nKeep cross-portal requests under 140 characters.",
+      "tools": [
+        "website_get_claim_state",
+        "website_draft_incident",
+        "website_submit_claim_package",
+        "https://baburamkumar.github.io/claimmesh-web/insurer/claimmesh_insurer",
+        "https://baburamkumar.github.io/claimmesh-web/garage/claimmesh_garage"
+      ]
+    }
+  ]
+}

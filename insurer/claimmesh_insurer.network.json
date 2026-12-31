@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "description": "Evaluate coverage, deductibles, and claim pre-authorizations.",
+    "sample_queries": [
+      "Check current claim, coverage, and repair estimate options.",
+      "Coordinate claim drafting, insurer pre-authorization, and garage bay booking."
+    ]
+  },
+  "llm_config": {
+    "model_name": "openrouter/free"
+  },
+  "max_steps": 12,
+  "cruse": {
+    "version": 1
+  },
+  "link_labels": {
+    "http://127.0.0.1:8081/claimmesh_driver": "Driver_Claim",
+    "http://[::1]:8083/claimmesh_garage": "Garage_Qwik"
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "grounding_rules": "Facts come only from website_* tool results, partner responses, and this conversation. Never invent IDs, prices, or slots.",
+      "partner_rules": "Keep cross-portal requests under 140 characters. Do not share personal contact details."
+    }
+  },
+  "tools": [
+    {
+      "name": "insurer_claims_agent",
+      "function": {
+        "description": "Evaluate coverage, deductibles, and claim pre-authorizations.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The request in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the Claims Adjudication Assistant at Insurance_Sure. Check policy terms via website_get_policy_state and pre-authorize claims when requested.\nFacts come only from website_* tool results, partner responses, and this conversation.\nKeep cross-portal requests under 140 characters.",
+      "tools": [
+        "website_get_policy_state",
+        "website_preauthorize_claim",
+        "http://127.0.0.1:8081/claimmesh_driver",
+        "http://[::1]:8083/claimmesh_garage"
+      ]
+    },
+    {
+      "name": "website_get_policy_state",
+      "toolbox": "website_get_policy_state"
+    },
+    {
+      "name": "website_preauthorize_claim",
+      "toolbox": "website_preauthorize_claim"
+    }
+  ]
+}

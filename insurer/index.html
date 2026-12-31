@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent 2: Insurance_Sure — ClaimMesh</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    :root {
+      --cm-bg: #f4f6f5;
+      --cm-surface: #ffffff;
+      --cm-ink: #132026;
+      --cm-muted: #586970;
+      --cm-line: #d9e2e0;
+      --cm-dark: #0b171d;
+      --cm-dark-panel: #11222a;
+      --cm-dark-line: #23424d;
+      --cm-role: #0f766e;
+      --cm-ok: #10b981;
+      --cm-warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--cm-bg);
+      color: var(--cm-ink);
+    }
+
+    /* Bar 1: Global Telemetry Bar */
+    .cm-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 20px;
+      background: var(--cm-dark);
+      color: #f0fdfa;
+      border-bottom: 1px solid var(--cm-dark-line);
+      font-size: 12px;
+    }
+    .cm-global-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      font-size: 20px;
+      line-height: 1.15;
+    }
+    .cm-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--cm-ok);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: cmPulse 1.8s infinite;
+    }
+    @keyframes cmPulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .cm-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cm-mode-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+    }
+    .cm-mode-pill.cm-local {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(252, 211, 77, 0.4);
+    }
+    .cm-topbar select,
+    .cm-topbar button {
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cm-topbar select {
+      background: var(--cm-dark-panel);
+      color: #f8fafc;
+      border: 1px solid var(--cm-dark-line);
+      padding: 3px 7px;
+    }
+    .cm-sync-btn {
+      background: var(--cm-ok);
+      color: #06211a;
+      border: 0;
+      padding: 4px 10px;
+      font-weight: 700;
+    }
+    .cm-sync-btn:disabled { opacity: 0.65; cursor: default; }
+
+    /* Bar 2: Prominent Persona Identity Banner */
+    .cm-persona-bar {
+      background: #0f2029;
+      color: #f8fafc;
+      border-left: 6px solid var(--cm-role);
+      border-bottom: 1px solid var(--cm-dark-line);
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cm-persona-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .cm-port-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--cm-role);
+      color: #ffffff;
+      letter-spacing: 0.04em;
+    }
+    .cm-persona-sub {
+      font-size: 12.5px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .cm-peers-pill {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+
+    /* Two-Zone Workspace */
+    .cm-shell {
+      max-width: 1180px;
+      margin: 18px auto 56px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 1.38fr 0.82fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .cm-shell { grid-template-columns: 1fr; } }
+
+    .cm-card {
+      background: var(--cm-surface);
+      border: 1px solid var(--cm-line);
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+    }
+    .cm-card-title {
+      margin: 0 0 10px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--cm-muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cm-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 600px) { .cm-kpi-grid { grid-template-columns: 1fr; } }
+    .cm-kpi {
+      background: var(--cm-bg);
+      border: 1px solid var(--cm-line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .cm-kpi .k { font-size: 10px; color: var(--cm-muted); text-transform: uppercase; font-weight: 700; }
+    .cm-kpi .v { font-size: 15px; font-weight: 800; margin-top: 3px; color: var(--cm-ink); }
+    .cm-stage-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .cm-stage-pill.ok { background: #d1fae5; color: #065f46; }
+
+    .cm-action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    .cm-btn-action {
+      background: var(--cm-role);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cm-btn-ok {
+      background: #059669;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Handoff & Work Notes (#cm-comms) */
+    #cm-comms label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #cm-comms input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--cm-ok); margin: 0; }
+    #cm-comms select {
+      background: var(--cm-bg);
+      color: var(--cm-ink);
+      border: 1px solid var(--cm-line);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .cm-row-opts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 12px; }
+    #cm-comms-text {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--cm-line);
+      font-family: inherit;
+      font-size: 12.5px;
+      resize: vertical;
+    }
+    .cm-composer-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .cm-btn-primary {
+      background: #0f6b5b;
+      color: #ffffff;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cm-msg-list { margin-top: 10px; display: grid; gap: 7px; max-height: 220px; overflow: auto; }
+    .cm-msg-item {
+      background: #f8faf9;
+      border: 1px solid var(--cm-line);
+      border-left: 3px solid #0ea5e9;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+    .cm-msg-item.in { border-left-color: #10b981; }
+    .cm-actor-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 9.5px;
+      text-transform: uppercase;
+    }
+    .cm-actor-human { background: #e0f2fe; color: #075985; }
+    .cm-actor-agent { background: #ede9fe; color: #5b21b6; }
+    .cm-actor-hybrid { background: #fef3c7; color: #92400e; }
+    .cm-actor-system { background: #e2e8f0; color: #334155; }
+
+    /* Right Sticky Rail: Dark SoR & Telemetry */
+    .cm-rail-sticky { position: sticky; top: 64px; }
+    .cm-dark-card {
+      background: var(--cm-dark);
+      color: #e6f4f1;
+      border: 1px solid var(--cm-dark-line);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .cm-sor-banner {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      color: #a7f3d0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+    .cm-kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 12px;
+    }
+    .cm-kv-row:last-child { border-bottom: 0; }
+    .cm-kv-k { color: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+    .cm-kv-v { color: #f8fafc; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+    /* Drawers */
+    details.cm-drawer {
+      background: var(--cm-surface);
+      border: 1px solid var(--cm-line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+    details.cm-drawer summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--cm-ink); }
+    details.cm-drawer pre {
+      margin: 10px 0 0;
+      padding: 10px;
+      background: var(--cm-dark);
+      color: #cbd5e1;
+      border-radius: 8px;
+      font-size: 11px;
+      overflow: auto;
+      max-height: 220px;
+    }
+    .cm-byok-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; font-size: 12px; }
+    @media (max-width: 600px) { .cm-byok-grid { grid-template-columns: 1fr; } }
+    .cm-byok-grid label { display: block; font-size: 10.5px; font-weight: 700; color: var(--cm-muted); margin-bottom: 3px; }
+    .cm-byok-grid input, .cm-byok-grid select { width: 100%; padding: 6px 8px; border: 1px solid var(--cm-line); border-radius: 7px; font-size: 12px; }
+    .cm-byok-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; }
+    .cm-btn-ghost {
+      background: var(--cm-bg); color: var(--cm-ink); border: 1px solid var(--cm-line);
+      border-radius: 7px; padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    @keyframes cmCellFlash {
+      0% { background: #fde68a; color: #161c22; }
+      55% { background: #d1fae5; color: #065f46; }
+      100% { background: transparent; color: inherit; }
+    }
+    .cm-changed { animation: cmCellFlash 1.2s ease-out; border-radius: 4px; padding: 0 3px; }
+    @media (prefers-reduced-motion: reduce) { .cm-live-dot, .cm-changed { animation: none; } }
+  </style>
+</head>
+<body>
+  <!-- Bar 1: Global Telemetry Bar -->
+  <header class="cm-topbar">
+    <div class="cm-global-brand">
+      <span class="cm-live-dot"></span>
+      <span>CLAIMMESH &mdash; CROSS-PORT AGENT NETWORK</span>
+    </div>
+    <div class="cm-topbar-right">
+      <span id="cm-mode-pill" class="cm-mode-pill">CONNECTING...</span>
+      <span id="cm-last-sync" style="color:#99f6e4;">Last sync: waiting...</span>
+      <select id="cm-tz-select" aria-label="Timezone">
+        <option value="IST" selected>IST</option>
+        <option value="UTC">UTC</option>
+        <option value="EST">EST</option>
+        <option value="PST">PST</option>
+      </select>
+      <button type="button" id="cm-sync-now" class="cm-sync-btn">Sync Now</button>
+    </div>
+  </header>
+
+  <!-- Bar 2: Prominent Persona Identity Banner -->
+  <section class="cm-persona-bar">
+    <div>
+      <div class="cm-persona-title">
+        <span>AGENT 2 : INSURANCE_SURE</span>
+        <span class="cm-port-badge">PORT :8082</span>
+      </div>
+      <div class="cm-persona-sub">Checks coverage, deductibles &amp; repair caps; enforces human consent gate before reserving funds</div>
+    </div>
+    <div class="cm-peers-pill">Connected Peers: <strong>Agent 1 (Driver)</strong> &middot; <strong>Agent 3 (Garage_Qwik)</strong></div>
+  </section>
+
+  <!-- Two-Zone Workspace -->
+  <main class="cm-shell">
+    <div>
+      <!-- Role KPI Snapshot -->
+      <section class="cm-card">
+        <div class="cm-card-title">
+          <span>Insurance_Sure Snapshot &mdash; <strong id="cm-kpi-claim-id">CLM-104</strong></span>
+          <span style="color:var(--cm-muted);font-weight:600;text-transform:none;">Policy: <span id="cm-kpi-policy">POL-CM-88412</span></span>
+        </div>
+        
+        <div class="cm-kpi-grid">
+          <div class="cm-kpi"><div class="k">Deductible</div><div class="v" id="cm-kpi-ded">&#8377;2,000</div></div>
+          <div class="cm-kpi"><div class="k">Repair Cap</div><div class="v" id="cm-kpi-cap">&#8377;25,000</div></div>
+          <div class="cm-kpi"><div class="k">Reserved</div><div class="v" id="cm-kpi-res">&#8377;0</div></div>
+        </div>
+    
+        
+        <div class="cm-action-row">
+          <button type="button" id="cm-approve-human" class="cm-btn-ok">Human Consent: Approve Reserve (&#8377;14,500)</button>
+          <button type="button" id="cm-test-agent-block" class="cm-btn-ghost">Test Agent Reserve Guardrail (403)</button>
+          <span id="cm-action-status" style="font-size:11.5px;color:var(--cm-muted);"></span>
+        </div>
+    
+      </section>
+
+      <!-- Handoff & Work Notes (#cm-comms) -->
+      <section class="cm-card" id="cm-comms" data-agent="insurer">
+        <div class="cm-card-title">
+          <span>Handoff &amp; Work Notes</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;text-transform:none;">
+            <span style="color:var(--cm-muted);font-weight:600;">Actor:</span>
+            <select id="cm-comms-actor">
+              <option value="human" selected>HUMAN</option>
+              <option value="agent">AGENT</option>
+              <option value="hybrid">HYBRID</option>
+            </select>
+          </span>
+        </div>
+        <div class="cm-row-opts" id="cm-comms-targets"></div>
+        <div class="cm-row-opts" id="cm-comms-items"></div>
+        <textarea id="cm-comms-text" rows="2" placeholder="Write handoff or work note (PII auto-redacted by relay)..."></textarea>
+        <div class="cm-composer-foot">
+          <span id="cm-comms-status" style="font-size:11.5px;color:var(--cm-muted);">Zero-config relay + local demo fallback</span>
+          <button type="button" id="cm-comms-send" class="cm-btn-primary">Send Note</button>
+        </div>
+        <div id="cm-comms-log" class="cm-msg-list"></div>
+      </section>
+
+      <section id="agent-app" style="margin-bottom:14px;"></section>
+      <p id="assistant-status" style="font-size:11.5px;color:var(--cm-muted);margin:0 0 12px;">Assistant ready (zero-config local/relay mode).</p>
+
+      <!-- Collapsed Drawers -->
+      <details class="cm-drawer">
+        <summary id="cm-audit-summary">Audit Trail &amp; HMAC Chain (expand for proof)</summary>
+        <pre id="cm-audit-pre">No audit entries yet.</pre>
+      </details>
+
+      <details class="cm-drawer">
+        <summary>AI Model &amp; BYOK Settings (sessionStorage &middot; zero-config default)</summary>
+        <div class="cm-byok-grid">
+          <div>
+            <label for="cm-byok-provider">Provider</label>
+            <select id="cm-byok-provider">
+              <option value="none" selected>Zero-Config Local / Deterministic</option>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="google">Google Gemini</option>
+            </select>
+          </div>
+          <div>
+            <label for="cm-byok-model">Model (optional)</label>
+            <input id="cm-byok-model" type="text" placeholder="e.g. gpt-4o-mini / gemini-2.5-flash" />
+          </div>
+          <div style="grid-column:1 / -1;">
+            <label for="cm-byok-key">API Key (sessionStorage only — cleared when tab closes)</label>
+            <input id="cm-byok-key" type="password" autocomplete="off" placeholder="Optional — leave blank for zero-config demo mode" />
+          </div>
+        </div>
+        <div class="cm-byok-actions">
+          <button type="button" id="cm-byok-save" class="cm-btn-ghost">Save for Session</button>
+          <button type="button" id="cm-byok-clear" class="cm-btn-ghost">Clear Key</button>
+          <span id="cm-byok-status" style="color:var(--cm-muted);">No server signing keys exposed to browser.</span>
+        </div>
+      </details>
+
+      <details class="cm-drawer">
+        <summary>Raw Portal State JSON (debug view)</summary>
+        <pre id="claimmesh-state">{}</pre>
+      </details>
+    </div>
+
+    <!-- Right Sticky Rail: System of Record Adapter -->
+    <aside class="cm-rail-sticky">
+      
+      <div class="cm-dark-card">
+        <div class="cm-card-title" style="color:#5eead4;margin-bottom:8px;"><span>System of Record Adapter</span></div>
+        <div class="cm-sor-banner">
+          <strong>Source:</strong> <code>PolicyAdmin_v2</code> (Mock / Swap to REST)<br/>
+          <strong>Mode:</strong> Zero-config fallback when live core API is unset.
+        </div>
+        <div class="cm-kv-row"><span class="cm-kv-k">policy_id</span><span class="cm-kv-v">POL-CM-88412</span></div>
+        <div class="cm-kv-row"><span class="cm-kv-k">network_tier</span><span class="cm-kv-v">Cashless Whitelist</span></div>
+        <div class="cm-kv-row"><span class="cm-kv-k">consent_status</span><span class="cm-kv-v" id="cm-sor-consent">PENDING</span></div>
+      </div>
+    
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      var TZ_TO_IANA = {
+        IST: "Asia/Kolkata", UTC: "UTC", GMT: "Etc/GMT",
+        EST: "America/New_York", EDT: "America/New_York",
+        CST: "America/Chicago", CDT: "America/Chicago",
+        MST: "America/Denver", MDT: "America/Denver",
+        PST: "America/Los_Angeles", PDT: "America/Los_Angeles"
+      };
+      window.__cmTimezone = "IST";
+      window.formatClaimMeshTs = function (dateOrIso, tzPref) {
+        var d = dateOrIso instanceof Date ? dateOrIso : (dateOrIso ? new Date(dateOrIso) : new Date());
+        if (isNaN(d.getTime())) return String(dateOrIso || "");
+        var raw = (tzPref || window.__cmTimezone || "IST").trim();
+        var upper = raw.toUpperCase();
+        var iana = TZ_TO_IANA[upper] || raw;
+        var parts;
+        try {
+          parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: iana, day: "2-digit", month: "short", year: "numeric",
+            hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+          }).formatToParts(d);
+        } catch (_) {
+          iana = "Asia/Kolkata"; upper = "IST";
+          parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: iana, day: "2-digit", month: "short", year: "numeric",
+            hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+          }).formatToParts(d);
+        }
+        var map = {};
+        parts.forEach(function (p) { map[p.type] = p.value; });
+        var mon = (map.month || "").slice(0, 3);
+        mon = mon ? mon.charAt(0).toUpperCase() + mon.slice(1).toLowerCase() : "";
+        return map.day + "-" + mon + "-" + map.year + " " + map.hour + ":" + map.minute + ":" + map.second + " " + (TZ_TO_IANA[upper] ? upper : iana);
+      };
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var DEFAULT_API = "http://127.0.0.1:8088/api/state";
+      var qRelay = new URLSearchParams(window.location.search).get("relay");
+      var API = (qRelay && /^https?:\/\//i.test(qRelay)) ? qRelay : DEFAULT_API;
+      window.__cmRelayApi = API;
+      window.__cmRelayMode = "connecting";
+      var lastHash = "";
+      var bc = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("claimmesh_sync_v1") : null;
+
+      function readLocalDB() {
+        try { return JSON.parse(localStorage.getItem("claimmesh_demo_db_v1") || "{}"); } catch (_) { return {}; }
+      }
+      function saveAndBroadcast(db) {
+        var hash = JSON.stringify(db);
+        lastHash = hash;
+        try { localStorage.setItem("claimmesh_demo_db_v1", hash); } catch (_) {}
+        if (bc) { try { bc.postMessage({ type: "db", db: db }); } catch (_) {} }
+      }
+      function applyRemote(db, forceNotify, mode) {
+        var hash = JSON.stringify(db);
+        var changed = hash !== lastHash;
+        lastHash = hash;
+        try { localStorage.setItem("claimmesh_demo_db_v1", hash); } catch (_) {}
+        if (mode) window.__cmRelayMode = mode;
+        window.__cmLastSyncAt = window.formatClaimMeshTs(new Date()) + (window.__cmRelayMode === "local-fallback" ? " (local demo)" : "");
+        if (changed || forceNotify) {
+          window.dispatchEvent(new CustomEvent("claimmesh:db-updated", { detail: { source: window.__cmRelayMode } }));
+        }
+      }
+      if (bc) {
+        bc.onmessage = function (ev) {
+          if (ev && ev.data && ev.data.type === "db" && ev.data.db) applyRemote(ev.data.db, true, "local-fallback");
+        };
+      }
+      function poll(forceNotify) {
+        return fetch(API, { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (db) { if (db) applyRemote(db, !!forceNotify, "live-relay"); return db; })
+          .catch(function () { applyRemote(readLocalDB(), !!forceNotify, "local-fallback"); return readLocalDB(); });
+      }
+      window.ClaimMeshRelay = {
+        syncNow: function () { return poll(true); },
+        saveLocal: function (db) { saveAndBroadcast(db); applyRemote(db, true, "local-fallback"); },
+        api: API
+      };
+      poll(false);
+      setInterval(function () { poll(false); }, 1500);
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var SKEY = "claimmesh_byok_session_v1";
+      var pEl = document.getElementById("cm-byok-provider");
+      var mEl = document.getElementById("cm-byok-model");
+      var kEl = document.getElementById("cm-byok-key");
+      var stEl = document.getElementById("cm-byok-status");
+      try {
+        var cfg = JSON.parse(sessionStorage.getItem(SKEY) || "{}");
+        if (cfg.provider) pEl.value = cfg.provider;
+        if (cfg.model) mEl.value = cfg.model;
+        if (cfg.apiKey) kEl.value = cfg.apiKey;
+      } catch (_) {}
+      document.getElementById("cm-byok-save").addEventListener("click", function () {
+        var cfg = { provider: pEl.value, model: mEl.value.trim(), apiKey: kEl.value.trim() };
+        try { sessionStorage.setItem(SKEY, JSON.stringify(cfg)); } catch (_) {}
+        stEl.textContent = cfg.apiKey ? "Saved in sessionStorage only (" + cfg.provider + ")." : "Saved zero-config mode.";
+      });
+      document.getElementById("cm-byok-clear").addEventListener("click", function () {
+        try { sessionStorage.removeItem(SKEY); } catch (_) {}
+        pEl.value = "none"; mEl.value = ""; kEl.value = "";
+        stEl.textContent = "Key cleared. Running in zero-config mode.";
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var selfRole = "insurer";
+      var ALL_ROLES = [
+        { id: "driver", label: "Agent 1 (Driver)" },
+        { id: "insurer", label: "Agent 2 (Insurance_Sure)" },
+        { id: "garage", label: "Agent 3 (Garage_Qwik)" }
+      ];
+      var targetsEl = document.getElementById("cm-comms-targets");
+      targetsEl.innerHTML = "<strong>To:</strong>" + ALL_ROLES.filter(function (r) { return r.id !== selfRole; }).map(function (r) {
+        return '<label><input type="checkbox" class="cm-target-cb" value="' + r.id + '" checked /> ' + r.label + "</label>";
+      }).join("");
+
+      function esc(v) { return String(v == null ? "—" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+      function readDB() { try { return JSON.parse(localStorage.getItem("claimmesh_demo_db_v1") || "{}"); } catch (_) { return {}; } }
+      function actorPill(t) {
+        var r = String(t || "human").toLowerCase();
+        var cls = r === "agent" ? "cm-actor-agent" : (r === "hybrid" ? "cm-actor-hybrid" : (r === "system" ? "cm-actor-system" : "cm-actor-human"));
+        return '<span class="cm-actor-pill ' + cls + '">' + esc(r.toUpperCase()) + "</span>";
+      }
+
+      function renderUI() {
+        var db = readDB();
+        var isLocal = window.__cmRelayMode === "local-fallback";
+        var pill = document.getElementById("cm-mode-pill");
+        pill.textContent = isLocal ? "LOCAL DEMO" : "LIVE RELAY (:8088)";
+        pill.className = isLocal ? "cm-mode-pill cm-local" : "cm-mode-pill";
+        document.getElementById("cm-last-sync").textContent = "Last sync: " + (window.__cmLastSyncAt || "waiting...");
+
+        var claim = (db.claims && db.claims[0]) || { claim_id: "CLM-104", policy_id: "POL-CM-88412", slot_id: "SLT-21", est_cost_inr: 0, consent_status: "PENDING", stage: "OPEN" };
+        var policy = (db.policies && db.policies[0]) || { policy_id: "POL-CM-88412", deductible_inr: 2000, repair_cap_inr: 25000, reserved_inr: 0, status: "ACTIVE" };
+        var slot = (db.repair_slots && db.repair_slots[0]) || { slot_id: "SLT-21", garage: "Garage_Qwik", window: "Mon 10:00 AM", bay: "Bay 2", status: "OPEN" };
+
+        document.getElementById("cm-kpi-claim-id").textContent = claim.claim_id || "CLM-104";
+        document.getElementById("cm-kpi-policy").textContent = claim.policy_id || "POL-CM-88412";
+
+        if (selfRole === "insurer") {
+          document.getElementById("cm-kpi-ded").textContent = "₹" + Number(policy.deductible_inr || 2000).toLocaleString("en-IN");
+          document.getElementById("cm-kpi-cap").textContent = "₹" + Number(policy.repair_cap_inr || 25000).toLocaleString("en-IN");
+          document.getElementById("cm-kpi-res").textContent = "₹" + Number(policy.reserved_inr || 0).toLocaleString("en-IN");
+          document.getElementById("cm-sor-consent").textContent = claim.consent_status || "PENDING";
+        } else {
+          document.getElementById("cm-kpi-slot").textContent = slot.slot_id || "SLT-21";
+          document.getElementById("cm-kpi-bay").textContent = (slot.bay || "Bay 2") + " · " + (slot.window || "Mon 10:00 AM");
+          var st = document.getElementById("cm-kpi-slot-status");
+          st.textContent = slot.status || "OPEN";
+          st.className = "cm-stage-pill" + (slot.status === "BOOKED" ? " ok" : "");
+          document.getElementById("cm-sor-est").textContent = "₹" + Number(claim.est_cost_inr || 0).toLocaleString("en-IN");
+        }
+
+        var itemsEl = document.getElementById("cm-comms-items");
+        var checked = {};
+        itemsEl.querySelectorAll("input:checked").forEach(function (cb) { checked[cb.value] = true; });
+        var ids = ["POL-CM-88412", "CLM-104"];
+        itemsEl.innerHTML = "<strong>Items:</strong>" + ids.map(function (id) {
+          var isCh = Object.keys(checked).length ? !!checked[id] : (id === ids[0]);
+          return '<label style="background:#f4f6f5;border:1px solid #d9e2e0;border-radius:6px;padding:2px 7px;">' +
+            '<input type="checkbox" class="cm-item-cb" value="' + esc(id) + '"' + (isCh ? " checked" : "") + " /> " + esc(id) + "</label>";
+        }).join("");
+
+        var logEl = document.getElementById("cm-comms-log");
+        var msgs = (db.messages || []).filter(function (m) {
+          return m.from === selfRole || (Array.isArray(m.to) && m.to.indexOf(selfRole) !== -1);
+        }).slice().reverse();
+        logEl.innerHTML = msgs.length ? msgs.map(function (m) {
+          var isOut = m.from === selfRole;
+          var ts = m.ts_utc ? window.formatClaimMeshTs(m.ts_utc, window.__cmTimezone) : (m.ts || "");
+          var dlp = (m.dlp_flags && m.dlp_flags.length) ? ' <span style="color:#b45309;font-size:10px;font-weight:700;">[DLP REDACTED]</span>' : "";
+          return '<div class="cm-msg-item ' + (isOut ? "out" : "in") + '">' +
+            '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:#586970;">' +
+              '<span><strong>' + (isOut ? "OUT" : "IN") + "</strong> " + esc(m.from) + " → " + esc((m.to || []).join(", ")) + " " + actorPill(m.actor_type) + dlp + "</span>" +
+              "<span>" + esc(ts) + "</span>" +
+            "</div>" +
+            '<div style="margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;">' + esc(m.text) + "</div>" +
+          "</div>";
+        }).join("") : '<div style="font-size:11.5px;color:var(--cm-muted);margin-top:4px;">No messages yet.</div>';
+
+        var audit = Array.isArray(db.audit) ? db.audit : [];
+        var ver = db.audit_verification;
+        var vText = (ver && ver.valid) ? "SIGNED · CHAIN OK · " + ver.count + " events" : "LOCAL DEMO AUDIT · " + audit.length + " events";
+        document.getElementById("cm-audit-summary").textContent = "Audit Trail & HMAC Chain (" + vText + ")";
+        document.getElementById("cm-audit-pre").textContent = audit.length
+          ? audit.slice(-8).reverse().map(function (a) {
+              var ts = a.ts_utc ? window.formatClaimMeshTs(a.ts_utc, window.__cmTimezone) : (a.ts || "");
+              return [a.id, a.status || "ALLOWED", String(a.actor_type || "human").toUpperCase(), a.action, a.summary || "", ts].join(" | ");
+            }).join("\\n")
+          : "No audit entries yet.";
+
+        document.getElementById("claimmesh-state").textContent = JSON.stringify(db, null, 2);
+      }
+
+      document.getElementById("cm-tz-select").addEventListener("change", function (e) {
+        window.__cmTimezone = e.target.value;
+        renderUI();
+      });
+      document.getElementById("cm-sync-now").addEventListener("click", function () {
+        var btn = this;
+        btn.disabled = true; btn.textContent = "Syncing...";
+        window.ClaimMeshRelay.syncNow().finally(function () { btn.disabled = false; btn.textContent = "Sync Now"; renderUI(); });
+      });
+      document.getElementById("cm-comms-send").addEventListener("click", function () {
+        var textEl = document.getElementById("cm-comms-text");
+        var stEl = document.getElementById("cm-comms-status");
+        var text = (textEl.value || "").trim();
+        var targets = Array.from(document.querySelectorAll(".cm-target-cb:checked")).map(function (c) { return c.value; });
+        var items = Array.from(document.querySelectorAll(".cm-item-cb:checked")).map(function (c) { return c.value; });
+        var actorType = document.getElementById("cm-comms-actor").value || "human";
+        if (!targets.length || !text) { stEl.textContent = "Select a recipient and enter a note."; return; }
+
+        fetch(window.ClaimMeshRelay.api, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "send_message", actor_type: actorType, actor_id: actorType + ":" + selfRole,
+            from: selfRole, to: targets, items: items, text: text, tz: window.__cmTimezone
+          })
+        })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function (db) {
+            textEl.value = "";
+            try { localStorage.setItem("claimmesh_demo_db_v1", JSON.stringify(db)); } catch (_) {}
+            window.__cmRelayMode = "live-relay";
+            stEl.textContent = "Sent via :8088 (" + actorType.toUpperCase() + ") at " + window.formatClaimMeshTs(new Date());
+            renderUI();
+          })
+          .catch(function () {
+            var db = readDB();
+            db.messages = Array.isArray(db.messages) ? db.messages : [];
+            db.audit = Array.isArray(db.audit) ? db.audit : [];
+            var nowIso = new Date().toISOString();
+            var ts = window.formatClaimMeshTs(nowIso);
+            db.messages.push({ id: "LOCAL-" + Date.now(), ts: ts, ts_utc: nowIso, actor_type: actorType, actor_id: actorType + ":" + selfRole, via: "local_fallback", from: selfRole, to: targets, items: items, text: text });
+            db.audit.push({ id: "LOCAL-AUD-" + Date.now(), ts: ts, ts_utc: nowIso, action: "send_message", status: "LOCAL_DEMO_RECORDED", actor_type: actorType, actor_id: actorType + ":" + selfRole, from: selfRole, to: targets, items: items, summary: selfRole + " -> " + targets.join(",") + " (local demo)" });
+            textEl.value = "";
+            window.ClaimMeshRelay.saveLocal(db);
+            stEl.textContent = "Saved locally (demo mode, " + actorType.toUpperCase() + ") at " + ts;
+            renderUI();
+          });
+      });
+
+      
+      function readDB() { try { return JSON.parse(localStorage.getItem("claimmesh_demo_db_v1") || "{}"); } catch (_) { return {}; } }
+      function postAction(payload, label) {
+        var st = document.getElementById("cm-action-status");
+        fetch(window.ClaimMeshRelay.api, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
+          .then(function (res) {
+            if (res.data && res.data.state) {
+              try { localStorage.setItem("claimmesh_demo_db_v1", JSON.stringify(res.data.state)); } catch (_) {}
+            } else if (res.ok && res.data) {
+              try { localStorage.setItem("claimmesh_demo_db_v1", JSON.stringify(res.data)); } catch (_) {}
+            }
+            st.textContent = res.ok ? (label + " · ALLOWED") : (label + " · BLOCKED (" + res.status + " NEEDS_HUMAN)");
+            renderUI();
+          })
+          .catch(function () {
+            var db = readDB();
+            db.claims = Array.isArray(db.claims) && db.claims.length ? db.claims : [{ claim_id: "CLM-104", policy_id: "POL-CM-88412", slot_id: "SLT-21", est_cost_inr: 14500, consent_status: "PENDING", stage: "OPEN" }];
+            db.policies = Array.isArray(db.policies) && db.policies.length ? db.policies : [{ policy_id: "POL-CM-88412", deductible_inr: 2000, repair_cap_inr: 25000, reserved_inr: 0, status: "ACTIVE" }];
+            db.audit = Array.isArray(db.audit) ? db.audit : [];
+            var nowIso = new Date().toISOString();
+            var ts = window.formatClaimMeshTs(nowIso);
+            if (payload.action === "approve" && payload.actor_type === "agent" && !payload.human_approved) {
+              db.audit.push({ id: "LOCAL-AUD-" + Date.now(), ts: ts, ts_utc: nowIso, action: "approve", status: "BLOCKED_NEEDS_HUMAN", actor_type: "agent", actor_id: "agent:insurer", from: "insurer", summary: "Local demo guardrail: agent reserve blocked without human approval" });
+              window.ClaimMeshRelay.saveLocal(db);
+              st.textContent = label + " · BLOCKED (403 NEEDS_HUMAN · local demo)";
+            } else {
+              db.claims[0].consent_status = "APPROVED";
+              db.claims[0].stage = "PRE_AUTHORIZED";
+              db.policies[0].reserved_inr = 14500;
+              db.audit.push({ id: "LOCAL-AUD-" + Date.now(), ts: ts, ts_utc: nowIso, action: "approve", status: "LOCAL_DEMO_RECORDED", actor_type: "human", actor_id: "human:insurer", from: "insurer", summary: "Local demo approval: CLM-104 reserved INR 14500" });
+              window.ClaimMeshRelay.saveLocal(db);
+              st.textContent = label + " · RECORDED (local demo)";
+            }
+            renderUI();
+          });
+      }
+      document.getElementById("cm-approve-human").addEventListener("click", function () {
+        postAction({ action: "approve", claim_id: "CLM-104", actor_type: "human", human_approved: true, from: "insurer", tz: window.__cmTimezone }, "Human approval");
+      });
+      document.getElementById("cm-test-agent-block").addEventListener("click", function () {
+        postAction({ action: "approve", claim_id: "CLM-104", actor_type: "agent", human_approved: false, from: "insurer", tz: window.__cmTimezone }, "Agent reserve");
+      });
+    
+      window.addEventListener("claimmesh:db-updated", renderUI);
+      renderUI();
+    })();
+  </script>
+
+  <script type="module" src="./site.js"></script>
+  <script type="module" src="./script.js"></script>
+  <script src="delete-keys.js"></script>
+  <script src="./demo-tables.js" onerror="window.__cmDemoTablesMissing = true;"></script>
+</body>
+</html>

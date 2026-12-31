@@ -1,0 +1,79 @@
+{
+  "brand": "Insurance_Sure",
+  "networks": [
+    {
+      "name": "claimmesh_insurer",
+      "front_man": "insurer_claims_agent",
+      "hocon": "./claimmesh_insurer.network.json",
+      "description": "Evaluate coverage, deductibles, and claim pre-authorizations.",
+      "tags": [
+        "agentified-website",
+        "claimmesh"
+      ],
+      "sample_queries": [
+        "Check current claim, coverage, and repair estimate options.",
+        "Coordinate claim drafting, insurer pre-authorization, and garage bay booking."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8081",
+    "http://[::1]:8083"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only configured ClaimMesh peer portals after consent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "claimmesh_insurer",
+    "front_man": "insurer_claims_agent",
+    "available": false,
+    "reason": "Static prototype bundle."
+  },
+  "theme": {
+    "primary": "#0f766e",
+    "logo": "./claimmesh-logo.svg"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "claimmesh_insurer",
+        "front_man": "insurer_claims_agent",
+        "aliases": [
+          "claimmesh_insurer",
+          "insurer_claims_agent"
+        ],
+        "url": "claimmesh_insurer"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_policy_state",
+      "preauthorize_claim"
+    ]
+  }
+}

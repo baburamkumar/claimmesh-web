@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "description": "Inspect repair packages, estimates, and service bay appointments.",
+    "sample_queries": [
+      "Check current claim, coverage, and repair estimate options.",
+      "Coordinate claim drafting, insurer pre-authorization, and garage bay booking."
+    ]
+  },
+  "llm_config": {
+    "model_name": "openrouter/free"
+  },
+  "max_steps": 12,
+  "cruse": {
+    "version": 1
+  },
+  "link_labels": {
+    "https://baburamkumar.github.io/claimmesh-web/driver/claimmesh_driver": "Driver_Claim",
+    "https://baburamkumar.github.io/claimmesh-web/insurer/claimmesh_insurer": "Insurance_Sure"
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "grounding_rules": "Facts come only from website_* tool results, partner responses, and this conversation. Never invent IDs, prices, or slots.",
+      "partner_rules": "Keep cross-portal requests under 140 characters. Do not share personal contact details."
+    }
+  },
+  "tools": [
+    {
+      "name": "garage_estimator_agent",
+      "function": {
+        "description": "Inspect repair packages, estimates, and service bay appointments.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The request in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the Repair Estimator Assistant at Garage_Qwik. Share estimates via website_get_garage_state and reserve bay slots when requested.\nFacts come only from website_* tool results, partner responses, and this conversation.\nKeep cross-portal requests under 140 characters.",
+      "tools": [
+        "website_get_garage_state",
+        "website_book_repair_slot",
+        "https://baburamkumar.github.io/claimmesh-web/driver/claimmesh_driver",
+        "https://baburamkumar.github.io/claimmesh-web/insurer/claimmesh_insurer"
+      ]
+    },
+    {
+      "name": "website_get_garage_state",
+      "toolbox": "website_get_garage_state"
+    },
+    {
+      "name": "website_book_repair_slot",
+      "toolbox": "website_book_repair_slot"
+    }
+  ]
+}

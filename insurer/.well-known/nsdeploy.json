@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "claimmesh_insurer",
+      "front_man": "insurer_claims_agent",
+      "aliases": [
+        "claimmesh_insurer",
+        "insurer_claims_agent"
+      ],
+      "url": "claimmesh_insurer"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

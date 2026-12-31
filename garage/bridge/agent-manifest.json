@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "claimmesh_garage"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

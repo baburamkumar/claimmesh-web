@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "claimmesh_insurer"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

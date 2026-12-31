@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "claimmesh_garage",
+      "front_man": "garage_estimator_agent",
+      "aliases": [
+        "claimmesh_garage",
+        "garage_estimator_agent"
+      ],
+      "url": "claimmesh_garage"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

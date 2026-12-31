@@ -1,0 +1,14 @@
+{
+  "links": [
+    {
+      "label": "Insurance_Sure",
+      "url": "http://127.0.0.1:8082/claimmesh_insurer",
+      "role": "partner network"
+    },
+    {
+      "label": "Garage_Qwik",
+      "url": "http://127.0.0.1:8083/claimmesh_garage",
+      "role": "partner network"
+    }
+  ]
+}

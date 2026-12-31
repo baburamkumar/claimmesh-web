@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "claimmesh_driver",
+      "front_man": "driver_concierge",
+      "aliases": [
+        "claimmesh_driver",
+        "driver_concierge"
+      ],
+      "url": "claimmesh_driver"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

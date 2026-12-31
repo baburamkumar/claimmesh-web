@@ -1,0 +1,80 @@
+{
+  "brand": "Driver_Claim",
+  "networks": [
+    {
+      "name": "claimmesh_driver",
+      "front_man": "driver_concierge",
+      "hocon": "./claimmesh_driver.network.json",
+      "description": "File a vehicle incident, inspect local claim status, and coordinate with insurer and garage agents.",
+      "tags": [
+        "agentified-website",
+        "claimmesh"
+      ],
+      "sample_queries": [
+        "Check current claim, coverage, and repair estimate options.",
+        "Coordinate claim drafting, insurer pre-authorization, and garage bay booking."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://baburamkumar.github.io/claimmesh-web/insurer",
+    "https://baburamkumar.github.io/claimmesh-web/garage"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only configured ClaimMesh peer portals after consent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "claimmesh_driver",
+    "front_man": "driver_concierge",
+    "available": false,
+    "reason": "Static prototype bundle."
+  },
+  "theme": {
+    "primary": "#1d4ed8",
+    "logo": "./claimmesh-logo.svg"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "claimmesh_driver",
+        "front_man": "driver_concierge",
+        "aliases": [
+          "claimmesh_driver",
+          "driver_concierge"
+        ],
+        "url": "claimmesh_driver"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_claim_state",
+      "draft_incident",
+      "submit_claim_package"
+    ]
+  }
+}

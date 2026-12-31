@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClaimMesh — Cross-Port Agent Network Hub</title>
+  <style>
+    :root {
+      --cm-bg: #f4f6f5;
+      --cm-surface: #ffffff;
+      --cm-ink: #132026;
+      --cm-muted: #586970;
+      --cm-line: #d9e2e0;
+      --cm-dark: #0b171d;
+      --cm-dark-panel: #11222a;
+      --cm-dark-line: #23424d;
+      --cm-driver: #2563eb;
+      --cm-insurer: #0f766e;
+      --cm-garage: #b45309;
+      --cm-ok: #10b981;
+      --cm-warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--cm-bg);
+      color: var(--cm-ink);
+    }
+
+    /* Bar 1: Global Telemetry Bar */
+    .cm-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 22px;
+      background: var(--cm-dark);
+      color: #f0fdfa;
+      border-bottom: 1px solid var(--cm-dark-line);
+      font-size: 12px;
+    }
+    .cm-global-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      font-size: 20px;
+      line-height: 1.15;
+    }
+    .cm-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--cm-ok);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: cmPulse 1.8s infinite;
+    }
+    @keyframes cmPulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .cm-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cm-mode-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+    }
+    .cm-mode-pill.cm-local {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(252, 211, 77, 0.4);
+    }
+    .cm-topbar select,
+    .cm-topbar button {
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cm-topbar select {
+      background: var(--cm-dark-panel);
+      color: #f8fafc;
+      border: 1px solid var(--cm-dark-line);
+      padding: 4px 8px;
+    }
+    .cm-sync-btn {
+      background: var(--cm-ok);
+      color: #06211a;
+      border: 0;
+      padding: 5px 11px;
+      font-weight: 700;
+    }
+    .cm-sync-btn:disabled { opacity: 0.65; cursor: default; }
+
+    /* Bar 2: Mission Strip */
+    .cm-mission-bar {
+      background: #0f2029;
+      color: #f8fafc;
+      border-left: 6px solid #10b981;
+      border-bottom: 1px solid var(--cm-dark-line);
+      padding: 15px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .cm-mission-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .cm-mission-sub {
+      font-size: 12.5px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .cm-audit-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      color: #a7f3d0;
+    }
+
+    /* Main Container */
+    .cm-shell {
+      max-width: 1160px;
+      margin: 22px auto 56px;
+      padding: 0 20px;
+    }
+
+    /* 3-Node Launch Triangle */
+    .cm-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 900px) {
+      .cm-grid-3 { grid-template-columns: 1fr; }
+    }
+    .cm-node {
+      background: var(--cm-surface);
+      border: 1.5px solid var(--cm-line);
+      border-top: 5px solid var(--node-color);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .cm-node:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+    .cm-node-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .cm-node-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--node-color);
+    }
+    .cm-node-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 2px 0 4px;
+      color: var(--cm-ink);
+    }
+    .cm-port-chip {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--node-color);
+      color: #ffffff;
+    }
+    .cm-node-desc {
+      font-size: 12.5px;
+      color: var(--cm-muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+    .cm-node-status {
+      background: #f4f6f5;
+      border: 1px solid var(--cm-line);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .cm-node-status .k { color: var(--cm-muted); font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; }
+    .cm-node-status .v { font-weight: 800; color: var(--cm-ink); }
+    .cm-open-btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: var(--node-color);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .cm-open-btn:hover { opacity: 0.92; }
+
+    /* Live Cross-Agent Ledger Strip */
+    .cm-card {
+      background: var(--cm-surface);
+      border: 1px solid var(--cm-line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .cm-card-title {
+      margin: 0 0 12px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--cm-muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cm-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .cm-steps { grid-template-columns: 1fr; }
+    }
+    .cm-step {
+      border: 1.5px solid #dbe6e4;
+      background: #f8faf9;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .cm-step.done {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+    .cm-step .s-num {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--cm-muted);
+    }
+    .cm-step.done .s-num { color: #059669; }
+    .cm-step .s-label { font-weight: 700; margin-top: 2px; color: var(--cm-ink); }
+    .cm-step .s-val { font-size: 11px; color: var(--cm-muted); margin-top: 3px; }
+
+    /* Collapsed Judges Drawer */
+    details.cm-drawer {
+      background: var(--cm-surface);
+      border: 1px solid var(--cm-line);
+      border-radius: 12px;
+      padding: 11px 16px;
+      margin-bottom: 12px;
+    }
+    details.cm-drawer summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cm-ink);
+    }
+    .cm-judge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    @media (max-width: 720px) { .cm-judge-grid { grid-template-columns: 1fr; } }
+    .cm-judge-box {
+      background: #f8faf9;
+      border: 1px solid var(--cm-line);
+      border-radius: 9px;
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+    .cm-btn-danger {
+      background: #ffffff;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cm-btn-danger:hover { background: #fef2f2; }
+
+    @media (prefers-reduced-motion: reduce) { .cm-live-dot { animation: none; } }
+  </style>
+</head>
+<body>
+  <!-- Bar 1: Global Telemetry Bar -->
+  <header class="cm-topbar">
+    <div class="cm-global-brand">
+      <span class="cm-live-dot"></span>
+      <span>CLAIMMESH &mdash; CROSS-PORT AGENT NETWORK</span>
+    </div>
+    <div class="cm-topbar-right">
+      <span id="cm-mode-pill" class="cm-mode-pill">CONNECTING...</span>
+      <span id="cm-last-sync" style="color:#99f6e4;">Last sync: waiting...</span>
+      <select id="cm-tz-select" aria-label="Timezone">
+        <option value="IST" selected>IST</option>
+        <option value="UTC">UTC</option>
+        <option value="EST">EST</option>
+        <option value="PST">PST</option>
+      </select>
+      <button type="button" id="cm-sync-now" class="cm-sync-btn">Sync Now</button>
+    </div>
+  </header>
+
+  <!-- Bar 2: Mission Strip -->
+  <section class="cm-mission-bar">
+    <div>
+      <div class="cm-mission-title">CLAIM CONCIERGE &middot; 3-AGENT TRIANGLE</div>
+      <div class="cm-mission-sub">
+        Privacy-first auto-claim negotiation across Driver, Insurer &amp; Garage agents with local vault isolation and human consent gates.
+      </div>
+    </div>
+    <div id="cm-audit-pill" class="cm-audit-badge">AUDIT: LOCAL DEMO</div>
+  </section>
+
+  <!-- Main Hub Content -->
+  <main class="cm-shell">
+    <!-- 3-Node Interactive Launch Triangle -->
+    <section class="cm-grid-3" aria-label="Agent Portals">
+      <!-- Agent 1: Driver_Claim -->
+      <article class="cm-node" style="--node-color: var(--cm-driver);">
+        <div>
+          <div class="cm-node-head">
+            <div>
+              <div class="cm-node-kicker">Agent 1</div>
+              <h2 class="cm-node-title">Driver_Claim</h2>
+            </div>
+            <span class="cm-port-chip">:8081</span>
+          </div>
+          <p class="cm-node-desc">
+            Initiates claims, rotates top-3 quotes from an 8-garage pool (&le;15% spread), and keeps <code>sly_data</code> PII on-device.
+          </p>
+        </div>
+        <div>
+          <div class="cm-node-status">
+            <span class="k">CLM-104 stage</span>
+            <span class="v" id="hub-driver-stage">OPEN</span>
+          </div>
+          <div style="margin-top:10px;">
+            <a class="cm-open-btn" href="http://127.0.0.1:8081/" target="_blank" rel="noopener">Open Driver Portal &nearr;</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Agent 2: Insurance_Sure -->
+      <article class="cm-node" style="--node-color: var(--cm-insurer);">
+        <div>
+          <div class="cm-node-head">
+            <div>
+              <div class="cm-node-kicker">Agent 2</div>
+              <h2 class="cm-node-title">Insurance_Sure</h2>
+            </div>
+            <span class="cm-port-chip">:8082</span>
+          </div>
+          <p class="cm-node-desc">
+            Validates policy coverage &amp; &#8377;25,000 cap via <code>PolicyAdmin_v2</code> adapter; blocks unapproved agent reserves (403).
+          </p>
+        </div>
+        <div>
+          <div class="cm-node-status">
+            <span class="k">reserved_inr</span>
+            <span class="v" id="hub-insurer-res">&#8377;0</span>
+          </div>
+          <div style="margin-top:10px;">
+            <a class="cm-open-btn" href="http://127.0.0.1:8082/" target="_blank" rel="noopener">Open Insurer Portal &nearr;</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Agent 3: Garage_Qwik -->
+      <article class="cm-node" style="--node-color: var(--cm-garage);">
+        <div>
+          <div class="cm-node-head">
+            <div>
+              <div class="cm-node-kicker">Agent 3</div>
+              <h2 class="cm-node-title">Garage_Qwik</h2>
+            </div>
+            <span class="cm-port-chip">:8083</span>
+          </div>
+          <p class="cm-node-desc">
+            Holds repair bays (<code>SLT-21</code>) and submits standard estimates via <code>WorkshopDMS_v4</code> adapter strip.
+          </p>
+        </div>
+        <div>
+          <div class="cm-node-status">
+            <span class="k">SLT-21 status</span>
+            <span class="v" id="hub-garage-slot">OPEN</span>
+          </div>
+          <div style="margin-top:10px;">
+            <a class="cm-open-btn" href="http://127.0.0.1:8083/" target="_blank" rel="noopener">Open Garage Portal &nearr;</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Live Cross-Agent Ledger Strip -->
+    <section class="cm-card">
+      <div class="cm-card-title">
+        <span>Live Cross-Agent Ledger &mdash; CLM-104</span>
+        <span id="hub-msg-count" style="font-size:11px;color:var(--cm-muted);text-transform:none;">0 messages synced</span>
+      </div>
+      <div class="cm-steps">
+        <div class="cm-step" id="step-1">
+          <div class="s-num">Step 1 &middot; Driver</div>
+          <div class="s-label">Damage &amp; Local Vault</div>
+          <div class="s-val" id="step-1-val">Waiting for claim note</div>
+        </div>
+        <div class="cm-step" id="step-2">
+          <div class="s-num">Step 2 &middot; Garage</div>
+          <div class="s-label">Quote &amp; Bay Hold</div>
+          <div class="s-val" id="step-2-val">SLT-21 not held yet</div>
+        </div>
+        <div class="cm-step" id="step-3">
+          <div class="s-num">Step 3 &middot; Insurer</div>
+          <div class="s-label">Human Consent &amp; Reserve</div>
+          <div class="s-val" id="step-3-val">Pending approval</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsed Drawer: For Judges & Security Architecture -->
+    <details class="cm-drawer">
+      <summary>For Judges &mdash; Architecture, Security Boundaries &amp; Demo Reset</summary>
+      <div class="cm-judge-grid">
+        <div class="cm-judge-box">
+          <strong>On-Device Privacy (<code>sly_data</code>):</strong> Driver identity &amp; vehicle plate stay local in the browser vault; outbound handoffs pass through relay DLP redaction.
+        </div>
+        <div class="cm-judge-box">
+          <strong>Human-in-the-Loop Gate:</strong> Agent reserve attempts without human approval return <code>403 BLOCKED_NEEDS_HUMAN</code> and append an audit event.
+        </div>
+        <div class="cm-judge-box">
+          <strong>Zero-Config &amp; BYOK:</strong> Runs out of the box with no API keys. Optional BYOK keys live strictly in <code>sessionStorage</code> (never <code>localStorage</code>).
+        </div>
+        <div class="cm-judge-box">
+          <strong>Server Keys Stay Off-Client:</strong> No signing passphrases or relay auth tokens are exposed in any browser portal.
+        </div>
+        <div class="cm-judge-box" style="grid-column:1 / -1;background:#ecfdf5;border-color:#a7f3d0;">
+          <strong>Production Mapping:</strong> In this demo, ports <code>:8081&ndash;:8083</code> make the three trust boundaries visible side by side, and the 8-garage pool illustrates syndicated partner rotation. In production, those collapse into authenticated agent-to-agent handoffs backed by real Policy Admin and DMS adapters&mdash;with local vaulting, audit chains, and human consent gates preserved.
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--cm-muted);">
+        <span>Need a clean slate between dry runs? Clears local demo state, garage pick &amp; claims history.</span>
+        <button type="button" id="hub-reset-demo" class="cm-btn-danger">Reset Local Demo Data</button>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    (function () {
+      var TZ_TO_IANA = {
+        IST: "Asia/Kolkata", UTC: "UTC", GMT: "Etc/GMT",
+        EST: "America/New_York", EDT: "America/New_York",
+        CST: "America/Chicago", CDT: "America/Chicago",
+        MST: "America/Denver", MDT: "America/Denver",
+        PST: "America/Los_Angeles", PDT: "America/Los_Angeles"
+      };
+      var tzPref = "IST";
+      var relayMode = "connecting";
+      var API = "http://127.0.0.1:8088/api/state";
+
+      function formatTs(d) {
+        try {
+          var parts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: TZ_TO_IANA[tzPref] || "Asia/Kolkata",
+            day: "2-digit", month: "short", year: "numeric",
+            hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+          }).formatToParts(d);
+          var m = {};
+          parts.forEach(function (p) { m[p.type] = p.value; });
+          var mon = (m.month || "").slice(0, 3);
+          mon = mon ? mon.charAt(0).toUpperCase() + mon.slice(1).toLowerCase() : "";
+          return m.day + "-" + mon + "-" + m.year + " " + m.hour + ":" + m.minute + ":" + m.second + " " + tzPref;
+        } catch (_) {
+          return d.toISOString();
+        }
+      }
+
+      function readLocalDB() {
+        try { return JSON.parse(localStorage.getItem("claimmesh_demo_db_v1") || "{}"); } catch (_) { return {}; }
+      }
+
+      function renderHub(db) {
+        db = db || readLocalDB();
+        var pill = document.getElementById("cm-mode-pill");
+        var isLocal = relayMode === "local-fallback";
+        pill.textContent = isLocal ? "LOCAL DEMO" : "LIVE RELAY (:8088)";
+        pill.className = isLocal ? "cm-mode-pill cm-local" : "cm-mode-pill";
+        document.getElementById("cm-last-sync").textContent = "Last sync: " + formatTs(new Date()) + (isLocal ? " (local demo)" : "");
+
+        var claim = (db.claims && db.claims[0]) || { stage: "OPEN", est_cost_inr: 0, consent_status: "PENDING" };
+        var policy = (db.policies && db.policies[0]) || { reserved_inr: 0 };
+        var slot = (db.repair_slots && db.repair_slots[0]) || { slot_id: "SLT-21", status: "OPEN" };
+        var msgs = Array.isArray(db.messages) ? db.messages : [];
+        var audit = Array.isArray(db.audit) ? db.audit : [];
+        var ver = db.audit_verification;
+
+        document.getElementById("hub-driver-stage").textContent = claim.stage || "OPEN";
+        document.getElementById("hub-insurer-res").textContent = "₹" + Number(policy.reserved_inr || 0).toLocaleString("en-IN");
+        document.getElementById("hub-garage-slot").textContent = slot.status || "OPEN";
+        document.getElementById("hub-msg-count").textContent = msgs.length + " message" + (msgs.length === 1 ? "" : "s") + " synced";
+
+        document.getElementById("cm-audit-pill").textContent =
+          (ver && ver.valid)
+            ? "AUDIT: SIGNED · CHAIN OK (" + ver.count + ")"
+            : "AUDIT: LOCAL DEMO (" + audit.length + " events)";
+
+        // Cross-agent ledger progress
+        var histLen = 0;
+        try { histLen = (JSON.parse(localStorage.getItem("claimmesh_claim_history_v1") || "[]")).length; } catch (_) {}
+        var step1Done = histLen > 0 || msgs.some(function (m) { return m.from === "driver"; });
+        var step2Done = slot.status === "HELD" || slot.status === "BOOKED" || Number(claim.est_cost_inr || 0) > 0;
+        var step3Done = claim.stage === "PRE_AUTHORIZED" || Number(policy.reserved_inr || 0) > 0;
+
+        document.getElementById("step-1").className = "cm-step" + (step1Done ? " done" : "");
+        document.getElementById("step-1-val").textContent = step1Done ? "Claim history / note ready" : "Waiting for claim note";
+        document.getElementById("step-2").className = "cm-step" + (step2Done ? " done" : "");
+        document.getElementById("step-2-val").textContent = step2Done ? (slot.slot_id + " " + slot.status + " · ₹" + Number(claim.est_cost_inr || 14500).toLocaleString("en-IN")) : "SLT-21 not held yet";
+        document.getElementById("step-3").className = "cm-step" + (step3Done ? " done" : "");
+        document.getElementById("step-3-val").textContent = step3Done ? ("PRE_AUTHORIZED · ₹" + Number(policy.reserved_inr || 14500).toLocaleString("en-IN")) : "Pending approval";
+      }
+
+      function poll() {
+        return fetch(API, { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (db) {
+            if (db) {
+              relayMode = "live-relay";
+              try { localStorage.setItem("claimmesh_demo_db_v1", JSON.stringify(db)); } catch (_) {}
+              renderHub(db);
+            }
+          })
+          .catch(function () {
+            relayMode = "local-fallback";
+            renderHub(readLocalDB());
+          });
+      }
+
+      document.getElementById("cm-tz-select").addEventListener("change", function (e) {
+        tzPref = e.target.value;
+        renderHub();
+      });
+      document.getElementById("cm-sync-now").addEventListener("click", function () {
+        var btn = this;
+        btn.disabled = true; btn.textContent = "Syncing...";
+        poll().finally(function () { btn.disabled = false; btn.textContent = "Sync Now"; });
+      });
+      document.getElementById("hub-reset-demo").addEventListener("click", function () {
+        try {
+          localStorage.removeItem("claimmesh_demo_db_v1");
+          localStorage.removeItem("claimmesh_claim_history_v1");
+          localStorage.removeItem("claimmesh_selected_garage_v1");
+        } catch (_) {}
+        renderHub({});
+      });
+
+      poll();
+      setInterval(poll, 1800);
+    })();
+  </script>
+</body>
+</html>
