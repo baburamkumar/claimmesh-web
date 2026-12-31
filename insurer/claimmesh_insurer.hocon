@@ -14,8 +14,8 @@
     "version": 1
   },
   "link_labels": {
-    "http://127.0.0.1:8081/claimmesh_driver": "ClaimMesh Driver Concierge",
-    "http://[::1]:8083/claimmesh_garage": "Apex Precision Garage"
+    "https://baburamkumar.github.io/claimmesh-web/driver/claimmesh_driver": "ClaimMesh Driver Concierge",
+    "https://baburamkumar.github.io/claimmesh-web/garage/claimmesh_garage": "Apex Precision Garage"
   },
   "commondefs": {
     "replacement_strings": {
@@ -45,8 +45,8 @@
       "tools": [
         "website_get_policy_state",
         "website_preauthorize_claim",
-        "http://127.0.0.1:8081/claimmesh_driver",
-        "http://[::1]:8083/claimmesh_garage"
+        "https://baburamkumar.github.io/claimmesh-web/driver/claimmesh_driver",
+        "https://baburamkumar.github.io/claimmesh-web/garage/claimmesh_garage"
       ]
     }
   ]
